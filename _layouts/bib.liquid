@@ -58,6 +58,21 @@
         {% assign author_array_limit = site.max_author_limit %}
       {% endif %}
 
+      {% comment %}
+        Find the site owner in a truncated list so they can still be shown
+        when they fall past max_author_limit.
+      {% endcomment %}
+      {% assign self_index = -1 %}
+      {% if author_array_limit < author_array_size %}
+        {%- for author in entry.author_array -%}
+          {%- assign author_last_name = author.last | regex_replace: '[*∗†‡§¶‖&^]', '' -%}
+          {% if site.scholar.last_name contains author_last_name and site.scholar.first_name contains author.first %}
+            {% assign self_index = forloop.index0 %}
+            {% break %}
+          {% endif %}
+        {%- endfor -%}
+      {% endif %}
+
       {%- for author in entry.author_array limit: author_array_limit -%}
         {% assign author_is_self = false %}
         {%- assign author_last_name = author.last | regex_replace: '[*∗†‡§¶‖&^]', '' -%}
@@ -102,6 +117,23 @@
         {%- endif -%}
       {% endfor %}
       {%- assign more_authors = author_array_size | minus: author_array_limit -%}
+      {%- if self_index >= author_array_limit -%}
+        {%- assign self_author = entry.author_array[self_index] -%}
+        {%- assign self_last_html = self_author.last | regex_replace: '([*∗†‡§¶‖&^]+)', '<sup>\1</sup>' -%}
+        , …,
+        <em>
+          {{- self_author.first }}
+          {{ self_last_html -}}
+        </em>
+        {%- assign more_authors = more_authors | minus: 1 -%}
+      {%- endif -%}
+      {% comment %} BibTeX's "and others" marks an incomplete list; show it as "et al." rather than as a name. {% endcomment %}
+      {%- assign last_author = entry.author_array | last -%}
+      {%- assign has_others = false -%}
+      {%- if author_array_limit < author_array_size and last_author.last == 'others' -%}
+        {%- assign has_others = true -%}
+        {%- assign more_authors = more_authors | minus: 1 -%}
+      {%- endif -%}
 
       {%- assign more_authors_hide = more_authors | append: ' more author' -%}
       {% if more_authors > 0 %}
@@ -110,9 +142,15 @@
         {%- endif -%}
         {% assign more_authors_show = '' %}
         {%- for author in entry.author_array offset: author_array_limit -%}
-          {% assign more_authors_show = more_authors_show | append: author.first | append: ' ' | append: author.last %}
-          {% unless forloop.last %}
-            {% assign more_authors_show = more_authors_show | append: ', ' %}
+          {%- assign author_index = forloop.index0 | plus: author_array_limit -%}
+          {% assign skip_author = false %}
+          {% if author_index == self_index %}{% assign skip_author = true %}{% endif %}
+          {% if has_others and forloop.last %}{% assign skip_author = true %}{% endif %}
+          {% unless skip_author %}
+            {% if more_authors_show != '' %}
+              {% assign more_authors_show = more_authors_show | append: ', ' %}
+            {% endif %}
+            {% assign more_authors_show = more_authors_show | append: author.first | append: ' ' | append: author.last %}
           {% endunless %}
         {%- endfor -%}
         {%- assign more_authors_show = more_authors_show | regex_replace: '([*∗†‡§¶‖&^]+)', '<sup>\1</sup>' -%}
@@ -136,6 +174,7 @@
           {{- more_authors_hide -}}
         </span>
       {% endif %}
+      {%- if has_others -%}, et al.{%- endif -%}
       {% if entry.annotation %}
         <i
           class="fa-solid fa-circle-info ml-1"
