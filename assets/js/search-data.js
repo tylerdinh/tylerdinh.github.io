@@ -42,7 +42,7 @@ ninja.data = [{
           description: "",
           section: "Books",handler: () => {
               window.location.href = "/books/the_godfather/";
-            },},{id: "news-i-contributed-to-my-first-paper-roboauto-autonomous-robot-program-search-through-multi-level-physical-understanding-which-is-now-out-on-arxiv",
+            },},{id: "news-i-contributed-to-my-first-paper-roboauto-autonomous-robot-program-search-through-multi-level-physical-understanding-submitted-as-an-abstract-to-cvpr-2027",
           title: 'I contributed to my first paper RoboAuto: Autonomous Robot Program Search through Multi-Level...',
           description: "",
           section: "News",},{id: "news-i-won-the-fall-2026-cse4507-washington-university-in-st-louis-final-visualization-project-contest-fly-sense-with-tengis-kelley",
